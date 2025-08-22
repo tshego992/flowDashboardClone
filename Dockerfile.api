@@ -1,0 +1,20 @@
+# ./Dockerfile.api
+FROM gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+
+# Python 2 + pip for vendored deps
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python2 ca-certificates curl && \
+    rm -rf /var/lib/apt/lists/*
+RUN curl -sS https://bootstrap.pypa.io/pip/2.7/get-pip.py | python2
+
+# App Engine Python (dev_appserver.py)
+RUN gcloud components install app-engine-python --quiet
+
+WORKDIR /app
+COPY . /app
+
+# Vendored libraries go into ./lib (as expected by appengine_config.py)
+RUN python2 -m pip install -r requirements.txt -t lib
+
+EXPOSE 8081 8000
+CMD ["dev_appserver.py", "--host=0.0.0.0", "--port=8081", "--admin_host=0.0.0.0", "--admin_port=8000", "--skip_sdk_update_check=true", "app.yaml"]

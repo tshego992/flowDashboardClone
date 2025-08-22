@@ -1,0 +1,12 @@
+node_modules
+dist
+.gae_data
+.git
+.gitignore
+.DS_Store
+*.pyc
+__pycache__
+Dockerfile.app
+docker-compose.yml
+docker-compose.yaml
+Makefile

@@ -1,0 +1,27 @@
+services:
+  flowdash:
+    build:
+      context: .
+      dockerfile: Dockerfile.app   # your existing backend Dockerfile
+    container_name: flowdash
+    ports:
+      - "8081:8080"   # backend API via dev_appserver -> http://flowdashclone.localdev:8081
+      - "8000:8000"   # dev_appserver admin console     -> http://flowdashclone.localdev:8000
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS=/dev/null
+    volumes:
+      - gae_data:/app/.gae_data
+
+  web:
+    image: nginx:alpine
+    container_name: flowdash-web
+    depends_on:
+      - flowdash
+    ports:
+      - "8080:80"     # SPA -> http://flowdashclone.localdev:8080
+    volumes:
+      - ./dist:/usr/share/nginx/html:ro
+      - ./nginx-spa.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  gae_data:
