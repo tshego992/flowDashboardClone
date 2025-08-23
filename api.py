@@ -7,6 +7,7 @@ from google.appengine.ext import ndb
 from google.appengine.api import mail, memcache
 from oauth2client import client
 import authorized
+import dev_auth
 import handlers
 import tools
 import logging
@@ -911,6 +912,12 @@ class UserAPI(handlers.JsonRequestHandler):
 class AuthenticationAPI(handlers.JsonRequestHandler):
     def google_login(self):
         from constants import ADMIN_EMAIL
+        if dev_auth.enabled():
+            u = dev_auth.ensure_dev_user(self)
+            self.success = True if u else False
+            self.message = "Signed in"
+            self.set_response({'user': u.json() if u else None})
+            return
         token = self.request.get('token')
         ok, _email, name = self.validate_google_id_token(token)
         u = None
@@ -1106,6 +1113,13 @@ class AuthenticationAPI(handlers.JsonRequestHandler):
         self.set_response(res, debug=True)
 
     def logout(self):
+        # In dev auth, just clear and return
+        if dev_auth.enabled():
+            self.signout()
+            self.success = True
+            self.message = "Signed out"
+            self.set_response()
+            return
         self.signout()
         self.success = True
         self.message = "Signed out"

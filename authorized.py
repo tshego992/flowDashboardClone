@@ -8,7 +8,9 @@ from constants import SITENAME, TAGLINE, AUTHOR_NAME
 from datetime import datetime
 import base64
 from models import User
+import tools
 import logging
+import dev_auth
 
 
 def role(role=None):
@@ -27,6 +29,11 @@ def role(role=None):
             session = self.session
             if 'user' in session:
                 user = session['user']
+
+            # Dev auth: short-circuit when enabled
+            if not user and dev_auth.enabled():
+                user = dev_auth.ensure_dev_user(self)
+
             if not user and role:
                 headers = self.request.headers
                 if headers:
@@ -45,6 +52,20 @@ def role(role=None):
                                     user = User.GetByEmail(_user_id)
                                 if user and not user.checkPass(_pass):
                                     user = None
+
+            # Dev AppServer login passthrough: honor stubbed login headers in local dev
+            if not user and role and tools.on_dev_server():
+                # dev_appserver injects X-AppEngine-User-Email when logged in via /_ah/login
+                try:
+                    email = self.request.headers.get('X-AppEngine-User-Email')
+                except Exception:
+                    email = None
+                if email:
+                    # Create the user automatically in dev if missing
+                    user = User.GetByEmail(email, create_if_missing=True, name=email.split('@')[0])
+                    if user:
+                        # Seed the app session so downstream sees an authenticated user
+                        self.update_session_user(user)
             if not role:
                 allow = True
             elif role == "user":

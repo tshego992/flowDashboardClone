@@ -9,6 +9,10 @@ services:
       - "8000:8000"   # dev_appserver admin console     -> http://flowdashclone.localdev:8000
     environment:
       - GOOGLE_APPLICATION_CREDENTIALS=/dev/null
+      - DEV_AUTH_ENABLED=true
+      - DEV_AUTH_NAME=Tshegofatso Mosidi
+      - DEV_AUTH_EMAIL=tshegofatso@example.com
+      - DEV_AUTH_ADMIN=true
     volumes:
       - gae_data:/app/.gae_data
 

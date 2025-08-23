@@ -1,3 +1,33 @@
+## Local Dev via Docker Compose (no Google OAuth)
+
+Prereqs:
+- Add `127.0.0.1 flowdashclone.localdev` to your hosts file.
+
+Steps:
+```bash
+docker compose down -v
+docker compose up --build
+```
+
+Open:
+- Web: `http://flowdashclone.localdev:8080/`
+- DevAppServer Admin: `http://flowdashclone.localdev:8000/`
+
+Dev login stub (sets cookie via dev_appserver):
+`http://flowdashclone.localdev:8080/_ah/login?email=dev%40example.com&admin=on&action=Login&continue=/app/`
+
+Sanity checks (PowerShell):
+```powershell
+Invoke-WebRequest http://flowdashclone.localdev:8080/src/build.js -Method Head | Select StatusCode
+Invoke-WebRequest http://flowdashclone.localdev:8080/static/flow.css -Method Head | Select StatusCode
+(Invoke-WebRequest http://flowdashclone.localdev:8080/app/).Content | Select-String "alt_bootstrap"
+```
+
+Notes:
+- Nginx proxies all HTML routes (`/`, `/app/*`) to the backend so it can inject `alt_bootstrap`.
+- Service workers are disabled on `flowdashclone.localdev` to avoid stale shells.
+- Upstream redirects are rewritten to preserve `:8080`.
+
 
 # Flow Dashboard (UNMAINTAINED)
 

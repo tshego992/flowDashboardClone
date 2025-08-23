@@ -114,6 +114,11 @@ app = webapp2.WSGIApplication(
         webapp2.Route('/api/auth/fbook_auth', handler=api.AuthenticationAPI, handler_method="fbook_auth"),
         webapp2.Route('/api/auth/logout', handler=api.AuthenticationAPI, handler_method="logout"),
 
+        # Dev auth routes (no Google)
+        webapp2.Route('/app/login', handler=views.DevAuthHandlers, handler_method="login_page", methods=["GET"]),
+        webapp2.Route('/dev-login', handler=views.DevAuthHandlers, handler_method="dev_login", methods=["POST","GET"]),
+        webapp2.Route('/dev-logout', handler=views.DevAuthHandlers, handler_method="dev_logout", methods=["POST","GET"]),
+
         # Integrations
         webapp2.Route('/api/integrations/update_integration_settings', handler=api.IntegrationsAPI, handler_method="update_integration_settings", methods=["POST"]),
         webapp2.Route('/api/integrations/goodreads', handler=api.IntegrationsAPI, handler_method="goodreads_shelf", methods=["GET"]),

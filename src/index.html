@@ -15,6 +15,7 @@
   <script language="JavaScript">
   	var constants = {{ constants|printjson }};
     var alt_bootstrap = {{ alt_bootstrap|printjson }};
+    window.__DEV__ = (location && location.hostname === 'flowdashclone.localdev');
   </script>
 
   <body>
@@ -33,6 +34,24 @@
       <link type="text/css" rel="stylesheet" href="/static/toastr.css" />
       <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 
+      <script>
+        // In local dev, aggressively disable any previously-registered service workers and clear caches
+        (function(){
+          if (location.hostname === 'flowdashclone.localdev') {
+            if ('serviceWorker' in navigator) {
+              try {
+                navigator.serviceWorker.getRegistrations().then(function(regs){ regs.forEach(function(r){ r.unregister(); }); });
+              } catch (e) {}
+            }
+            if (window.caches) {
+              try {
+                caches.keys().then(function(keys){ keys.forEach(function(k){ caches.delete(k); }); });
+              } catch (e) {}
+            }
+            try { console.log('SW disabled in local dev'); } catch (e) {}
+          }
+        })();
+      </script>
 
   </body>
 </html>
